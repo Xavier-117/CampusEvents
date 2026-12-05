@@ -538,3 +538,18 @@ textarea:focus-visible {
 .button-danger, .error-message { color: #a21d28; }
 .status-message { color: #17643a; }
 .button-danger { background: transparent; text-decoration: none; }
+
+.registration-list {
+	display: grid;
+	gap: 1rem;
+}
+
+.registration-item {
+	padding: 1rem;
+	border: 1px solid currentColor;
+	border-radius: 0.35rem;
+}
+
+.registration-item h2 {
+	margin-top: 0;
+}
