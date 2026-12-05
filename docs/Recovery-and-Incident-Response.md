@@ -1,0 +1,4 @@
+# Recovery and incident response
+For HTTP 500 or unavailable catalog, check host health, release identity, restricted diagnostics, database connectivity and migration history before changing anything. Escalate to host operator and DBA. Restore only to an authorized isolated database; verify Events, Registrations, Identity roles, Categories and migration history. Approve recovery before switching traffic. RPO/RTO pending institutional decision.
+
+For suspected Administrator self-grant and foreign roster access: restrict account access, revoke sessions through approved identity procedures, preserve bounded audit metadata, investigate role changes and access with identity/privacy owners, assess credential and key rotation, restore authorized privileges, verify workflows and document incident review. Notification and retention follow approved policy.

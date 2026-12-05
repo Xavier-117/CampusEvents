@@ -94,15 +94,19 @@ public class RegistrationsController : Controller
 			return Challenge();
 		}
 
-		var registration = await _context.Registrations.Include(registration => registration.Event)
-				.FirstOrDefaultAsync(registration => registration.Id == id && registration.UserId == currentUser.Id);
+		var target = await _context.Registrations.AsNoTracking().Where(r => r.Id == id && r.UserId == currentUser.Id).Select(r => new { r.EventId }).SingleOrDefaultAsync();
+        if (target is null) return NotFound();
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+        var eventItem = await EventWriteLock.LoadAsync(_context, target.EventId);
+        if (eventItem is null) return NotFound();
+        var registration = await _context.Registrations.SingleOrDefaultAsync(r => r.Id == id && r.UserId == currentUser.Id && r.EventId == eventItem.Id);
 
 		if (registration is null)
 		{
 			return NotFound();
 		}
 
-		if (registration.Event.StartDateTime <= _timeProvider.GetLocalNow().DateTime)
+		if (eventItem.StartDateTime <= _timeProvider.GetLocalNow().DateTime)
 		{
 			TempData["ErrorMessage"] = "A Registration can be cancelled only before the Event begins.";
 
@@ -112,6 +116,7 @@ public class RegistrationsController : Controller
 		_context.Registrations.Remove(registration);
 
 		await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
 		TempData["StatusMessage"] = "Your Registration was cancelled and the place is available again.";
 

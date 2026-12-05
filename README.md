@@ -1,39 +1,24 @@
 # Campus Events Management System (CEMS)
+ASP.NET Core MVC / Razor, .NET 10, EF Core SQL Server, Identity and xUnit.
 
-Course Project #1 — server-rendered ASP.NET Core MVC application.
-
-## Prerequisites
-
-- .NET 10.x SDK
-
-## Run from the solution folder
-
-```cmd
-dotnet build
-dotnet test
+## Local setup
+Install .NET 10 SDK, SQL Server LocalDB and matching EF CLI. Start MSSQLLocalDB. From solution root:
+```powershell
+dotnet restore
+dotnet user-secrets init --project src/CampusEvents
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=(localdb)\MSSQLLocalDB;Database=CampusEventsDb;Trusted_Connection=True" --project src/CampusEvents
+dotnet ef database update --project src/CampusEvents
+dotnet test -c Release
 dotnet run --project src/CampusEvents
 ```
+Configure Development seed account credentials privately using the existing Lesson 04 settings. Never commit passwords or production connection strings. Use HTTPS with trusted development certificate when appropriate.
 
-If you want to use HTTPS run:
+Public catalog supports search, categories and pagination. Authenticated participants register and cancel; organizers manage owned events; administrators manage categories, organizer access and event oversight. Tests use isolated real SQL Server databases.
 
-```cmd
-dotnet dev-certs https --trust
-```
+## Release
+`dotnet publish src/CampusEvents -c Release -o publish` after successful tests. GitHub Actions produces a tested ZIP and SHA-256. Deployment and production policy approval remain pending.
 
-once, from then on only this:
-
-```cmd
-dotnet run --project src/CampusEvents --launch-profile https
-```
-
-If dependency restore reports a vulnerability, inspect the package advisory. Update the affected direct dependency to a compatible patched version, then rebuild and retest.
-
-```cmd
-dotnet package update --vulnerable --project src/CampusEvents
-```
-
-Open the URL printed by the application and select Events.
-
-## Current scope
-
-The application serves Home, Privacy, and Events pages through MVC, with shared navigation, project-owned CSS, and a controller-provided event title. It also includes an xUnit test project.
+- [Traceability](docs/Project1-Traceability.md)
+- [Production readiness](docs/Production-Readiness.md)
+- [Deployment SOP](docs/Operations-SOP.md)
+- [Recovery and incident response](docs/Recovery-and-Incident-Response.md)

@@ -319,4 +319,22 @@ public class AuthenticationHttpTests
 		Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 	}
 
+    [Fact]
+    public async Task AccountLoginPostBudgetRejectsSixthRequest()
+    {
+        await using var database = await IsolatedSqlServerDatabase.CreateAsync();
+        using var host = CreateHost(database, FixedClock());
+        using var browser = CreateBrowserClient(host);
+        var token = await AntiforgeryTokenAsync(browser, "/Account/Login");
+        for (int i = 0; i < 6; i++)
+        {
+            using var response = await browser.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string,string>
+            {
+                ["__RequestVerificationToken"] = token,
+                ["Email"] = "invalid@example.test", ["Password"] = "InvalidPassword123!"
+            }));
+            if (i < 5) Assert.NotEqual((HttpStatusCode)429, response.StatusCode);
+            else Assert.Equal((HttpStatusCode)429, response.StatusCode);
+        }
+    }
 }

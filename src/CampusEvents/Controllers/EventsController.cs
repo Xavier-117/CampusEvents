@@ -1,3 +1,4 @@
+using CampusEvents.Services;
 using CampusEvents.Data;
 using CampusEvents.Models;
 using CampusEvents.Security;
@@ -468,13 +469,10 @@ public async Task<IActionResult> Edit(int id, EventInputModel model)
 }
 
 
-private Task<Event?> LoadOwnedEventForUpdateAsync(int id, string organizerId)
+private async Task<Event?> LoadOwnedEventForUpdateAsync(int id, string organizerId)
 {
-	return _context.Events.FromSqlInterpolated($@"
-			SELECT *
-			FROM [Events] WITH (UPDLOCK, HOLDLOCK)
-			WHERE [Id] = {id}
-			  AND [OrganizerId] = {organizerId}").SingleOrDefaultAsync();
+    var eventItem = await EventWriteLock.LoadAsync(_context, id);
+    return eventItem?.OrganizerId == organizerId ? eventItem : null;
 }
 
 

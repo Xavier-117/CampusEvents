@@ -1,3 +1,4 @@
+using CampusEvents.Services;
 using CampusEvents.Data;
 using CampusEvents.Models;
 using CampusEvents.Security;
@@ -94,7 +95,8 @@ public class AdminController : Controller
 			? pageSize.Value : DefaultPageSize;
 		var returnRoute = new { page = returnPage, pageSize = returnPageSize };
 
-		var eventItem = await _context.Events.FirstOrDefaultAsync(item => item.Id == id);
+		await using var transaction = await _context.Database.BeginTransactionAsync();
+		var eventItem = await EventWriteLock.LoadAsync(_context, id);
 		if (eventItem is null) return NotFound();
 
 		if (eventItem.Status != EventStatus.Published)
@@ -111,6 +113,8 @@ public class AdminController : Controller
 
 		eventItem.Status = EventStatus.Cancelled;
 		await _context.SaveChangesAsync();
+		await transaction.CommitAsync();
+		HttpContext.RequestServices.GetRequiredService<ILogger<AdminController>>().LogInformation("Security action {Action} by {ActorId} on Event/{TargetId}: {Outcome}; trace {TraceId}", "AdminCancel", User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, id, "Succeeded", HttpContext.TraceIdentifier);
 		TempData["StatusMessage"] = $"{eventItem.Title} was cancelled by an Administrator.";
 		return RedirectToAction(nameof(Events), returnRoute);
 	}
